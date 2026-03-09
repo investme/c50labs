@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C50 Labs — Investor Relations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --ink:       #1a1d23;
+  --ink-2:     #2e3340;
+  --ink-3:     #4a5166;
+  --stone:     #8891a4;
+  --ash:       #e8eaed;
+  --cream:     #f5f3ef;
+  --paper:     #faf9f7;
+  --white:     #ffffff;
+  --gold:      #b5893a;
+  --gold-lt:   #d4a955;
+  --gold-pale: #f0e6d0;
+  --gold-line: rgba(181,137,58,0.25);
+  --border:    rgba(26,29,35,0.1);
+  --border-2:  rgba(26,29,35,0.06);
+  --green:     #3a9970;
+  --f: 'DM Sans', system-ui, sans-serif;
+  --pad: 72px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--paper);color:var(--ink);font-family:var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-track{background:var(--ash)}
+::-webkit-scrollbar-thumb{background:var(--gold)}
+
+/* ─── NAV ─── */
+nav{position:sticky;top:0;z-index:100;height:60px;background:rgba(250,249,247,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-badge{width:26px;height:26px;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:0.48rem;font-weight:700;color:var(--gold);letter-spacing:0.04em}
+.logo-name{font-size:0.78rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink)}
+.logo-name span{color:var(--stone);font-weight:400}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-back{font-size:0.72rem;font-weight:500;letter-spacing:0.06em;color:var(--stone);text-decoration:none;transition:color 0.2s;display:flex;align-items:center;gap:8px}
+.nav-back:hover{color:var(--ink)}
+.nav-back::before{content:'←'}
+.btn-contact{font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:9px 22px;background:var(--ink);color:var(--gold);text-decoration:none;border:1px solid var(--ink);transition:background 0.2s,color 0.2s}
+.btn-contact:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+/* ─── CONFIDENTIAL BANNER ─── */
+.conf-banner{background:var(--ink);padding:12px var(--pad);display:flex;align-items:center;justify-content:space-between}
+.conf-text{font-size:0.62rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+.conf-text strong{color:var(--gold);font-weight:600}
+.conf-date{font-size:0.62rem;font-weight:400;color:rgba(255,255,255,0.2);letter-spacing:0.06em}
+
+/* ─── HERO ─── */
+#hero{padding:80px var(--pad) 72px;border-bottom:1px solid var(--border);background:var(--paper);position:relative;overflow:hidden}
+#hero::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 47px,var(--border-2) 47px,var(--border-2) 48px);pointer-events:none}
+.hero-inner{display:grid;grid-template-columns:1fr 400px;gap:80px;align-items:start;position:relative;z-index:1}
+.hero-overline{font-size:0.65rem;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.hero-overline::before{content:'';width:28px;height:1px;background:var(--gold)}
+h1.inv-title{font-size:clamp(2.8rem,5vw,4.5rem);font-weight:200;line-height:1.05;letter-spacing:-0.03em;color:var(--ink);margin-bottom:24px}
+h1.inv-title strong{font-weight:700;display:block}
+h1.inv-title em{font-style:italic;font-weight:200;color:var(--stone)}
+.hero-sub{font-size:1rem;font-weight:300;line-height:1.85;color:var(--ink-3);max-width:520px;margin-bottom:40px}
+.hero-sub strong{font-weight:500;color:var(--ink)}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:13px 30px;background:var(--ink);color:var(--gold);text-decoration:none;border:1px solid var(--ink);transition:background 0.2s,color 0.2s,border-color 0.2s}
+.btn-primary:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.btn-outline{font-size:0.72rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:13px 30px;background:transparent;color:var(--ink-3);text-decoration:none;border:1px solid var(--border);transition:border-color 0.2s,color 0.2s}
+.btn-outline:hover{border-color:var(--ink);color:var(--ink)}
+
+/* Round summary card */
+.round-card{background:var(--white);border:1px solid var(--border);position:relative;overflow:hidden}
+.round-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,var(--gold),var(--gold-lt),transparent)}
+.rc-head{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.rc-ttl{font-size:0.65rem;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-3)}
+.rc-stage{font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:4px 12px;background:var(--gold-pale);border:1px solid var(--gold-line);color:var(--gold)}
+.rc-body{padding:28px}
+.rc-ask{font-size:2.8rem;font-weight:200;letter-spacing:-0.04em;color:var(--ink);line-height:1;margin-bottom:4px}
+.rc-ask strong{font-weight:700;color:var(--gold)}
+.rc-ask-label{font-size:0.65rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--stone);margin-bottom:28px}
+.rc-rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--border-2)}
+.rc-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--border-2)}
+.rc-row:last-child{border-bottom:none}
+.rc-key{font-size:0.72rem;font-weight:400;color:var(--stone)}
+.rc-val{font-size:0.78rem;font-weight:600;color:var(--ink);text-align:right}
+.rc-val.gold{color:var(--gold)}
+.rc-foot{padding:18px 28px;background:var(--cream);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2.5s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.rc-foot-text{font-size:0.62rem;font-weight:500;color:var(--stone);letter-spacing:0.04em}
+.rc-foot-text strong{color:var(--green);font-weight:600}
+
+/* ─── KEY METRICS ─── */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--border)}
+.kpi{padding:28px 20px;border-right:1px solid var(--border);transition:background 0.2s;text-align:center}
+.kpi:last-child{border-right:none}
+.kpi:hover{background:var(--gold-pale)}
+.kpi-val{font-size:1.6rem;font-weight:200;letter-spacing:-0.03em;color:var(--ink);line-height:1;margin-bottom:6px}
+.kpi-val strong{font-weight:700}
+.kpi-lbl{font-size:0.6rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--stone)}
+
+/* ─── SECTIONS ─── */
+.section{padding:88px var(--pad)}
+.section.alt{background:var(--cream)}
+.s-kicker{font-size:0.65rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.s-kicker::before{content:'—';color:var(--gold-line)}
+.s-title{font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:200;line-height:1.15;letter-spacing:-0.02em;color:var(--ink);margin-bottom:12px}
+.s-title strong{font-weight:700}
+.s-intro{font-size:0.95rem;font-weight:300;line-height:1.85;color:var(--ink-3);max-width:620px;margin-bottom:56px}
+.s-intro strong{font-weight:500;color:var(--ink)}
+
+/* ─── OPPORTUNITY ─── */
+.opp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:56px}
+.opp-cell{background:var(--white);padding:40px 36px;transition:background 0.2s}
+.section.alt .opp-cell{background:var(--paper)}
+.opp-cell:hover{background:var(--gold-pale)}
+.opp-num{font-size:0.6rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);margin-bottom:16px}
+.opp-stat{font-size:2.2rem;font-weight:200;letter-spacing:-0.03em;color:var(--gold);line-height:1;margin-bottom:6px}
+.opp-stat strong{font-weight:700}
+.opp-ttl{font-size:0.92rem;font-weight:600;color:var(--ink);margin-bottom:10px}
+.opp-desc{font-size:0.82rem;font-weight:300;line-height:1.75;color:var(--ink-3)}
+
+/* ─── USE OF FUNDS ─── */
+.funds-layout{display:grid;grid-template-columns:1fr 380px;gap:64px;align-items:start}
+.funds-bars{display:flex;flex-direction:column;gap:20px}
+.fund-row{display:flex;flex-direction:column;gap:8px}
+.fund-meta{display:flex;justify-content:space-between;align-items:baseline}
+.fund-name{font-size:0.82rem;font-weight:500;color:var(--ink)}
+.fund-pct{font-size:0.72rem;font-weight:600;color:var(--gold)}
+.fund-track{height:6px;background:var(--ash);overflow:hidden}
+.fund-fill{height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;animation:fillIn 1.4s cubic-bezier(0.16,1,0.3,1) forwards;animation-play-state:paused}
+.fund-fill.g{background:var(--gold)}
+@keyframes fillIn{to{transform:scaleX(1)}}
+.fund-sub{font-size:0.72rem;font-weight:300;color:var(--stone)}
+
+/* Total card */
+.funds-total{background:var(--ink);padding:36px;color:var(--ash)}
+.ft-label{font-size:0.6rem;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:10px}
+.ft-amount{font-size:3rem;font-weight:200;letter-spacing:-0.04em;color:var(--white);line-height:1;margin-bottom:4px}
+.ft-amount strong{font-weight:700;color:var(--gold)}
+.ft-note{font-size:0.72rem;font-weight:300;color:rgba(255,255,255,0.4);margin-bottom:32px}
+.ft-divider{border:none;border-top:1px solid rgba(255,255,255,0.08);margin:24px 0}
+.ft-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.ft-row:last-child{border-bottom:none}
+.ft-k{font-size:0.72rem;font-weight:300;color:rgba(255,255,255,0.4)}
+.ft-v{font-size:0.78rem;font-weight:500;color:var(--gold)}
+
+/* ─── PROTOCOLS ─── */
+.proto-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.proto-card{background:var(--white);padding:36px;display:flex;flex-direction:column;gap:14px;transition:background 0.2s;position:relative;overflow:hidden}
+.section.alt .proto-card{background:var(--paper)}
+.proto-card:hover{background:var(--gold-pale)}
+.proto-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform 0.4s}
+.proto-card:hover::after{transform:scaleX(1)}
+.proto-top{display:flex;align-items:flex-start;justify-content:space-between}
+.proto-name{font-size:1.15rem;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
+.proto-domain{font-size:0.62rem;font-weight:400;letter-spacing:0.06em;color:var(--c)}
+.proto-badge{font-size:0.58rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:4px 10px;border:1px solid;color:var(--c);border-color:var(--c-line)}
+.proto-desc{font-size:0.82rem;font-weight:300;line-height:1.75;color:var(--ink-3);flex:1}
+.proto-metrics{display:flex;gap:24px}
+.pm{display:flex;flex-direction:column;gap:3px}
+.pm-v{font-size:1.1rem;font-weight:600;color:var(--ink);letter-spacing:-0.01em}
+.pm-l{font-size:0.58rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--stone)}
+.proto-c50{--c:var(--gold);--c-line:var(--gold-line)}
+.proto-ithra{--c:#3a9970;--c-line:rgba(58,153,112,0.3)}
+.proto-bb{--c:#b5893a;--c-line:var(--gold-line)}
+.proto-bid{--c:var(--ink-3);--c-line:var(--border)}
+.proto-cryp2me{--c:#2f80ed;--c-line:rgba(47,128,237,0.3)}
+.proto-routerider{--c:#e07d3a;--c-line:rgba(224,125,58,0.3)}
+.proto-mediamall{--c:#9b59b6;--c-line:rgba(155,89,182,0.3)}
+.proto-payfatoura{--c:#27ae60;--c-line:rgba(39,174,96,0.3)}
+
+/* ─── ROADMAP ─── */
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.rm-phase{background:var(--white);padding:36px 30px;position:relative;transition:background 0.2s}
+.section.alt .rm-phase{background:var(--paper)}
+.rm-phase:hover{background:var(--gold-pale)}
+.rm-phase.active{background:var(--gold-pale)}
+.rm-phase.active::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold)}
+.rm-q{font-size:0.6rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);margin-bottom:8px}
+.rm-ttl{font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:16px;letter-spacing:-0.01em}
+.rm-items{display:flex;flex-direction:column;gap:9px}
+.rm-item{font-size:0.78rem;font-weight:300;color:var(--ink-3);display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.rm-item::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:6px}
+.rm-item.done{color:var(--stone);text-decoration:line-through}
+.rm-item.done::before{background:var(--green)}
+
+/* ─── TEAM ─── */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.team-card{background:var(--white);padding:36px;transition:background 0.2s}
+.section.alt .team-card{background:var(--paper)}
+.team-card:hover{background:var(--gold-pale)}
+.t-init{width:52px;height:52px;border:1px solid var(--gold-line);background:var(--gold-pale);display:flex;align-items:center;justify-content:center;font-size:0.9rem;font-weight:700;color:var(--gold);margin-bottom:18px}
+.t-name{font-size:1rem;font-weight:700;color:var(--ink);letter-spacing:-0.01em;margin-bottom:3px}
+.t-role{font-size:0.65rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.t-bio{font-size:0.8rem;font-weight:300;line-height:1.75;color:var(--ink-3);margin-bottom:18px}
+.t-chips{display:flex;flex-wrap:wrap;gap:5px}
+.t-chip{font-size:0.56rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--border);color:var(--stone)}
+/* Placeholder team slot */
+.team-card.open{border:1px dashed rgba(181,137,58,0.3);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:280px}
+.open-icon{width:52px;height:52px;border:1px dashed var(--gold-line);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:18px;color:var(--gold-line)}
+.open-ttl{font-size:0.82rem;font-weight:600;color:var(--stone);margin-bottom:6px}
+.open-sub{font-size:0.72rem;font-weight:300;color:var(--stone);opacity:0.6}
+
+/* ─── WHY NOW ─── */
+.why-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border)}
+.why-card{background:var(--white);padding:40px 36px;transition:background 0.2s}
+.section.alt .why-card{background:var(--paper)}
+.why-card:hover{background:var(--gold-pale)}
+.why-no{font-size:0.6rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);margin-bottom:16px}
+.why-stat{font-size:1.8rem;font-weight:200;color:var(--gold);letter-spacing:-0.02em;margin-bottom:4px}
+.why-stat strong{font-weight:700}
+.why-ttl{font-size:0.9rem;font-weight:600;color:var(--ink);margin-bottom:10px}
+.why-desc{font-size:0.82rem;font-weight:300;line-height:1.75;color:var(--ink-3)}
+
+/* ─── CTA SECTION ─── */
+#cta{background:var(--ink);padding:96px var(--pad);text-align:center}
+.cta-overline{font-size:0.65rem;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;color:rgba(181,137,58,0.6);margin-bottom:20px}
+.cta-title{font-size:clamp(2rem,4vw,3.5rem);font-weight:200;letter-spacing:-0.03em;color:var(--white);margin-bottom:16px;line-height:1.1}
+.cta-title strong{font-weight:700;color:var(--gold)}
+.cta-body{font-size:0.95rem;font-weight:300;line-height:1.8;color:rgba(255,255,255,0.45);max-width:520px;margin:0 auto 44px}
+.cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-gold{font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:14px 32px;background:var(--gold);color:var(--ink);text-decoration:none;border:1px solid var(--gold);transition:opacity 0.2s}
+.btn-gold:hover{opacity:0.85}
+.btn-white-outline{font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:14px 32px;background:transparent;color:rgba(255,255,255,0.5);text-decoration:none;border:1px solid rgba(255,255,255,0.15);transition:border-color 0.2s,color 0.2s}
+.btn-white-outline:hover{border-color:rgba(255,255,255,0.4);color:rgba(255,255,255,0.8)}
+.cta-note{margin-top:32px;font-size:0.65rem;font-weight:400;color:rgba(255,255,255,0.2);letter-spacing:0.06em}
+
+/* ─── FOOTER ─── */
+footer{background:var(--ink-2);padding:36px var(--pad);display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.06)}
+.f-copy{font-size:0.62rem;font-weight:300;color:rgba(255,255,255,0.2);letter-spacing:0.06em}
+.f-links{display:flex;gap:28px}
+.f-links a{font-size:0.62rem;font-weight:400;color:rgba(255,255,255,0.25);text-decoration:none;letter-spacing:0.06em;transition:color 0.2s}
+.f-links a:hover{color:var(--gold)}
+
+/* ─── DISCLOSURE ─── */
+.disclosure{background:var(--cream);padding:40px var(--pad);border-top:1px solid var(--border)}
+.disc-text{font-size:0.68rem;font-weight:300;line-height:1.85;color:var(--stone);max-width:900px;margin:0 auto;text-align:center}
+.disc-text strong{font-weight:500;color:var(--ink-3)}
+
+/* ─── REVEAL ─── */
+.reveal{opacity:1;transform:translateY(0);transition:opacity 0.65s ease,transform 0.65s ease}
+.js-ready .reveal{opacity:0;transform:translateY(14px)}
+.js-ready .reveal.on{opacity:1;transform:translateY(0)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){
+  :root{--pad:40px}
+  .hero-inner{grid-template-columns:1fr}
+  .round-card{display:none}
+  .kpi-strip{grid-template-columns:repeat(3,1fr)}
+  .funds-layout{grid-template-columns:1fr}
+  .roadmap{grid-template-columns:repeat(2,1fr)}
+  .why-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  :root{--pad:24px}
+  nav{padding:0 var(--pad)}
+  .nav-back span{display:none}
+  .section{padding:64px var(--pad)}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .opp-grid,.proto-grid,.team-grid,.why-grid{grid-template-columns:1fr}
+  .roadmap{grid-template-columns:1fr}
+  .conf-banner{padding:10px var(--pad)}
+  #cta{padding:72px var(--pad)}
+  footer{flex-direction:column;gap:16px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- CONFIDENTIAL BANNER -->
+<div class="conf-banner">
+  <span class="conf-text"><strong>Confidential</strong> — For Qualified Investors Only</span>
+  <span class="conf-date">Seed Round · Q1 2026 · C50 Labs</span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="javascript:history.back()" class="logo">
+    <div class="logo-badge">C50</div>
+    <span class="logo-name">LABS <span>/ Investor Relations</span></span>
+  </a>
+  <div class="nav-right">
+    <a href="javascript:history.back()" class="nav-back"><span>Back to Main Site</span></a>
+    <a href="/cdn-cgi/l/email-protection#20494e56455354604315104c4142530e434f4d" class="btn-contact">Request Access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-overline">Seed Round · Open Now</div>
+      <h1 class="inv-title">
+        The Infrastructure<br>
+        <strong>Opportunity</strong><br>
+        <em>in Ethical DeFi.</em>
+      </h1>
+      <p class="hero-sub">
+        C50 Labs is raising a <strong>$3.0 million seed round</strong> to scale a proven ecosystem of eight decentralized protocols built at the intersection of ethical finance, AI-powered governance, next-generation gaming, and community-owned infrastructure. We are not building another token — we are building the rails of the ethical web.
+      </p>
+      <div class="hero-ctas">
+        <a href="/cdn-cgi/l/email-protection#1c75726a796f685c7f292c707d7e6f327f7371" class="btn-primary">Request Investor Deck</a>
+        <a href="#opportunity" class="btn-outline">View the Opportunity</a>
+      </div>
+    </div>
+    <div class="round-card">
+      <div class="rc-head">
+        <span class="rc-ttl">Seed Round Summary</span>
+        <span class="rc-stage">Seed</span>
+      </div>
+      <div class="rc-body">
+        <div class="rc-ask">$<strong>3.0M</strong></div>
+        <div class="rc-ask-label">Total Raise Target</div>
+        <div class="rc-rows">
+          <div class="rc-row"><span class="rc-key">Round Type</span><span class="rc-val">Equity + Token Rights</span></div>
+          <div class="rc-row"><span class="rc-key">Minimum Ticket</span><span class="rc-val gold">$250,000</span></div>
+          <div class="rc-row"><span class="rc-key">Target Investors</span><span class="rc-val">MENA VCs / Family Offices</span></div>
+          <div class="rc-row"><span class="rc-key">Entity</span><span class="rc-val">UAE &amp; Qatar</span></div>
+          <div class="rc-row"><span class="rc-key">Chain</span><span class="rc-val">ETH / Arbitrum One (L2)</span></div>
+          <div class="rc-row"><span class="rc-key">Protocols</span><span class="rc-val gold">8 Active</span></div>
+        </div>
+      </div>
+      <div class="rc-foot">
+        <div class="live-dot"></div>
+        <span class="rc-foot-text">Round <strong>Open</strong> — Limited allocation available</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip reveal">
+  <div class="kpi"><div class="kpi-val">$<strong>3.0M</strong></div><div class="kpi-lbl">Raise Target</div></div>
+  <div class="kpi"><div class="kpi-val"><strong>8</strong></div><div class="kpi-lbl">Protocols</div></div>
+  <div class="kpi"><div class="kpi-val">Top<strong>50</strong></div><div class="kpi-lbl">Basket Holder</div></div>
+  <div class="kpi"><div class="kpi-val"><strong>ETH/ARB</strong></div><div class="kpi-lbl">Chain</div></div>
+  <div class="kpi"><div class="kpi-val"><strong>UAE/QAT</strong></div><div class="kpi-lbl">Jurisdiction</div></div>
+  <div class="kpi"><div class="kpi-val"><strong>∞</strong></div><div class="kpi-lbl">Addressable Market</div></div>
+</div>
+
+<!-- OPPORTUNITY -->
+<section id="opportunity" class="section alt">
+  <div class="reveal">
+    <div class="s-kicker">The Opportunity</div>
+    <div class="s-title">Why <strong>C50 Labs</strong> · Why Now</div>
+    <p class="s-intro">The decentralized finance market is maturing rapidly, but the infrastructure layer remains fragmented, opaque, and ethically compromised. C50 Labs is building the protocols that the next generation of DeFi deserves — <strong>transparent, community-governed, and AI-augmented.</strong></p>
+  </div>
+  <div class="opp-grid reveal">
+    <div class="opp-cell">
+      <div class="opp-num">Market Size — 01</div>
+      <div class="opp-stat">$<strong>3.1T</strong></div>
+      <div class="opp-ttl">Global Crypto Market Cap</div>
+      <p class="opp-desc">The total addressable market for decentralized index products, ethical DeFi protocols, and on-chain governance infrastructure is measured in the trillions. C50 Protocol captures a slice of every dollar passively deployed into the top-50 assets.</p>
+    </div>
+    <div class="opp-cell">
+      <div class="opp-num">Growth Vector — 02</div>
+      <div class="opp-stat"><strong>47%</strong> CAGR</div>
+      <div class="opp-ttl">DeFi Protocol Growth (2022–2025)</div>
+      <p class="opp-desc">Decentralized finance protocols have compounded at nearly 50% annually over the past three years, with index products and structured on-chain exposure consistently outperforming active trading strategies in risk-adjusted terms.</p>
+    </div>
+    <div class="opp-cell">
+      <div class="opp-num">MENA Tailwind — 03</div>
+      <div class="opp-stat">$<strong>400B</strong></div>
+      <div class="opp-ttl">MENA Digital Asset Opportunity</div>
+      <p class="opp-desc">The Middle East and North Africa region is emerging as a global hub for digital asset regulation and institutional crypto adoption, with the UAE's progressive regulatory framework — particularly RAK DAO — providing a first-mover advantage for compliant DeFi infrastructure.</p>
+    </div>
+    <div class="opp-cell">
+      <div class="opp-num">Ethical Edge — 04</div>
+      <div class="opp-stat"><strong>1 in 4</strong></div>
+      <div class="opp-ttl">Investors Prioritise ESG in DeFi</div>
+      <p class="opp-desc">A growing segment of institutional and retail capital explicitly seeks ethical, transparent, and charitable-aligned crypto products. Ithra's 20% charitable allocation model and C50's auditable AI governance are direct responses to this demand — a differentiated and defensible moat.</p>
+    </div>
+  </div>
+</section>
+
+<!-- USE OF FUNDS -->
+<section id="funds" class="section">
+  <div class="reveal">
+    <div class="s-kicker">Capital Allocation</div>
+    <div class="s-title">Use of <strong>Funds</strong></div>
+    <p class="s-intro">The $3.0M seed round is allocated across five strategic pillars designed to take C50 Labs from a working ecosystem to a market-leading decentralized protocol infrastructure company across eight verticals.</p>
+  </div>
+  <div class="funds-layout reveal">
+    <div class="funds-bars">
+      <div class="fund-row">
+        <div class="fund-meta">
+          <span class="fund-name">Protocol Development &amp; Security Audits</span>
+          <span class="fund-pct">35%  ·  $1,050K</span>
+        </div>
+        <div class="fund-track"><div class="fund-fill g" style="width:35%;animation-delay:0.1s"></div></div>
+        <div class="fund-sub">Smart contract hardening, third-party security audits, C50 v2 architecture, BrainBrawl, Bid4me, Cryp2Me, RouteRider, MediaMall and PayFatoura mainnet launches.</div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-meta">
+          <span class="fund-name">AI Infrastructure &amp; Data Systems</span>
+          <span class="fund-pct">25%  ·  $750K</span>
+        </div>
+        <div class="fund-track"><div class="fund-fill" style="width:25%;animation-delay:0.2s"></div></div>
+        <div class="fund-sub">AI governance oracle development, Cryp2Me next-gen prediction algorithms, ML market models, EDA pipelines, agentic AI infrastructure for on-chain automation.</div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-meta">
+          <span class="fund-name">Growth, Partnerships &amp; Community</span>
+          <span class="fund-pct">20%  ·  $600K</span>
+        </div>
+        <div class="fund-track"><div class="fund-fill" style="width:20%;animation-delay:0.3s"></div></div>
+        <div class="fund-sub">DAO community bootstrapping, strategic DeFi partnerships, MENA market development, MediaMall creator onboarding, institutional liquidity partnerships.</div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-meta">
+          <span class="fund-name">Legal, Compliance &amp; Regulatory</span>
+          <span class="fund-pct">12%  ·  $360K</span>
+        </div>
+        <div class="fund-track"><div class="fund-fill" style="width:12%;animation-delay:0.4s"></div></div>
+        <div class="fund-sub">UAE and Qatar entity structuring, dual-jurisdiction compliance, token legal frameworks, PayFatoura fintech licensing, cross-jurisdiction regulatory advisory.</div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-meta">
+          <span class="fund-name">Operations &amp; Reserve</span>
+          <span class="fund-pct">8%  ·  $240K</span>
+        </div>
+        <div class="fund-track"><div class="fund-fill" style="width:8%;animation-delay:0.5s"></div></div>
+        <div class="fund-sub">18-month operational runway, team expansion, tooling, infrastructure, and strategic reserve for opportunistic deployment.</div>
+      </div>
+    </div>
+    <div class="funds-total">
+      <div class="ft-label">Total Raise</div>
+      <div class="ft-amount">$<strong>3.0M</strong></div>
+      <div class="ft-note">Seed Round · Q1 2026</div>
+      <hr class="ft-divider">
+      <div class="ft-row"><span class="ft-k">Instrument</span><span class="ft-v">Equity + Token Rights</span></div>
+      <div class="ft-row"><span class="ft-k">Min. Ticket</span><span class="ft-v">$250,000</span></div>
+      <div class="ft-row"><span class="ft-k">Lead Investor</span><span class="ft-v">Open</span></div>
+      <div class="ft-row"><span class="ft-k">Runway</span><span class="ft-v">18 months</span></div>
+      <div class="ft-row"><span class="ft-k">Next Round</span><span class="ft-v">Series A · 2027</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTOCOLS -->
+<section id="protocols" class="section alt">
+  <div class="reveal">
+    <div class="s-kicker">The Portfolio</div>
+    <div class="s-title">Eight Protocols. <strong>One Ecosystem.</strong></div>
+    <p class="s-intro">Each protocol in the C50 Labs portfolio addresses a distinct vertical — from decentralized finance and AI prediction to competitive gaming, jury governance, travel, media, and next-generation banking. A diversified revenue stack with compounding cross-protocol network effects.</p>
+  </div>
+  <div class="proto-grid reveal">
+    <div class="proto-card proto-c50">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">C50 Protocol</div>
+          <div class="proto-domain">c50protocol.org</div>
+        </div>
+        <span class="proto-badge">Flagship · Live</span>
+      </div>
+      <p class="proto-desc">Decentralized protocol infrastructure delivering single-token exposure to the top 50 cryptocurrencies as a basket holder. Eight development strategies, AI-augmented DAO governance, automatic monthly community voting on rebalancing. The true infrastructure layer of the C50 ecosystem.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">Top 50</span><span class="pm-l">Basket</span></div>
+        <div class="pm"><span class="pm-v">8</span><span class="pm-l">Strategies</span></div>
+        <div class="pm"><span class="pm-v">DAO</span><span class="pm-l">Governance</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-ithra">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">Ithra</div>
+          <div class="proto-domain">ithra.io</div>
+        </div>
+        <span class="proto-badge">Live</span>
+      </div>
+      <p class="proto-desc">Ethical decentralized lottery protocol with social impact baked into every draw. $5 per ticket, weekly withdrawals, 20% of every pool directed to verified charitable causes. Provably fair, on-chain, ungameable — prosperity shared with purpose.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">$5</span><span class="pm-l">Per Ticket</span></div>
+        <div class="pm"><span class="pm-v">20%</span><span class="pm-l">To Charity</span></div>
+        <div class="pm"><span class="pm-v">Weekly</span><span class="pm-l">Withdrawals</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-bb">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">BrainBrawl</div>
+          <div class="proto-domain">brainbrawl.io</div>
+        </div>
+        <span class="proto-badge">Building</span>
+      </div>
+      <p class="proto-desc">Decentralized competitive intelligence game where knowledge is the only currency. Players stake on intellect, battle opponents in real-time, earn on-chain rewards. No house edge, no intermediary — pure brainpower settled by smart contract, targeting the $200B+ skill gaming market.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">P2P</span><span class="pm-l">Stakes</span></div>
+        <div class="pm"><span class="pm-v">0%</span><span class="pm-l">House Edge</span></div>
+        <div class="pm"><span class="pm-v">On-chain</span><span class="pm-l">Settlement</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-bid">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">Bid4me</div>
+          <div class="proto-domain">bid4me.io</div>
+        </div>
+        <span class="proto-badge">Building</span>
+      </div>
+      <p class="proto-desc">Guilty or innocent — you are the jury. A next-generation decentralized verdict game protocol where the world votes weekly on notable real-world characters and cases. Every verdict immutable, every payout transparent, every participant equal. Justice reimagined, entertainment redefined.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">Weekly</span><span class="pm-l">Verdicts</span></div>
+        <div class="pm"><span class="pm-v">On-chain</span><span class="pm-l">Payouts</span></div>
+        <div class="pm"><span class="pm-v">Zero</span><span class="pm-l">Manipulation</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-cryp2me">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">Cryp2Me</div>
+          <div class="proto-domain">cryp2me.ai</div>
+        </div>
+        <span class="proto-badge">Building</span>
+      </div>
+      <p class="proto-desc">An AI-powered cryptocurrency prediction application armed with next-generation algorithms and deep learning models. Subscription-based DeFi trading intelligence — institutional-grade market direction forecasting now available to every trader on the planet.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">AI</span><span class="pm-l">Prediction</span></div>
+        <div class="pm"><span class="pm-v">Sub</span><span class="pm-l">Based</span></div>
+        <div class="pm"><span class="pm-v">Next-Gen</span><span class="pm-l">Algos</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-routerider">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">RouteRider</div>
+          <div class="proto-domain">routerider.io</div>
+        </div>
+        <span class="proto-badge">Soon</span>
+      </div>
+      <p class="proto-desc">A Web3 competitive travel game — race from location to destination across countries, cultures, and ways of living using different modes of transport. Gather knowledge at every stop, outpace rivals on time, and claim weekly on-chain prizes. Geography meets DeFi, beautifully.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">Travel</span><span class="pm-l">Game</span></div>
+        <div class="pm"><span class="pm-v">Weekly</span><span class="pm-l">Prizes</span></div>
+        <div class="pm"><span class="pm-v">Web3</span><span class="pm-l">Native</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-mediamall">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">MediaMall</div>
+          <div class="proto-domain">mediamall.io</div>
+        </div>
+        <span class="proto-badge">Soon</span>
+      </div>
+      <p class="proto-desc">A decentralized media and advertising marketplace protocol — Fiverr and Upwork reimagined on-chain, and then some. Creators meet advertisers, brands find talent, jobs are posted and filled, products listed and sold, all payments settled through the protocol. No middleman. No platform tax.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">Media</span><span class="pm-l">Marketplace</span></div>
+        <div class="pm"><span class="pm-v">Jobs</span><span class="pm-l">&amp; Products</span></div>
+        <div class="pm"><span class="pm-v">On-chain</span><span class="pm-l">Payments</span></div>
+      </div>
+    </div>
+    <div class="proto-card proto-payfatoura">
+      <div class="proto-top">
+        <div>
+          <div class="proto-name">PayFatoura</div>
+          <div class="proto-domain">payfatoura.io</div>
+        </div>
+        <span class="proto-badge">Soon</span>
+      </div>
+      <p class="proto-desc">A new way to bank, pay, and live on-chain. Next-generation DeFi fintech banking and payment system — hold assets, send money globally, pay every bill, settle every transaction through a single decentralized protocol. No traditional bank required. Ever again.</p>
+      <div class="proto-metrics">
+        <div class="pm"><span class="pm-v">DeFi</span><span class="pm-l">Banking</span></div>
+        <div class="pm"><span class="pm-v">Bills</span><span class="pm-l">&amp; Payments</span></div>
+        <div class="pm"><span class="pm-v">Borderless</span><span class="pm-l">Fintech</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" class="section">
+  <div class="reveal">
+    <div class="s-kicker">Execution Plan</div>
+    <div class="s-title">18-Month <strong>Roadmap</strong></div>
+    <p class="s-intro">A phased execution plan starting Q1 2026 — taking C50 Labs from a working protocol ecosystem to a fully decentralized, AI-powered infrastructure network across eight verticals with institutional-grade traction.</p>
+  </div>
+  <div class="roadmap reveal">
+    <div class="rm-phase active">
+      <div class="rm-q">Q1 2026 — Now</div>
+      <div class="rm-ttl">Foundation</div>
+      <div class="rm-items">
+        <div class="rm-item done">C50 Protocol deployed on ETH / ARB</div>
+        <div class="rm-item done">Ithra protocol live — $5 ticket, 20% charity</div>
+        <div class="rm-item done">UAE &amp; Qatar incorporation</div>
+        <div class="rm-item done">c50labs.com launch</div>
+        <div class="rm-item">$3M seed round close</div>
+        <div class="rm-item">Security audit — C50 v1</div>
+      </div>
+    </div>
+    <div class="rm-phase">
+      <div class="rm-q">Q2 2026</div>
+      <div class="rm-ttl">Build</div>
+      <div class="rm-items">
+        <div class="rm-item">BrainBrawl mainnet launch</div>
+        <div class="rm-item">Bid4me jury protocol launch</div>
+        <div class="rm-item">Cryp2Me subscription beta</div>
+        <div class="rm-item">AI governance oracle — v1</div>
+        <div class="rm-item">DAO community launch &amp; token distribution</div>
+        <div class="rm-item">ML prediction models — live</div>
+      </div>
+    </div>
+    <div class="rm-phase">
+      <div class="rm-q">Q3 2026</div>
+      <div class="rm-ttl">Scale</div>
+      <div class="rm-items">
+        <div class="rm-item">RouteRider travel game launch</div>
+        <div class="rm-item">MediaMall marketplace beta</div>
+        <div class="rm-item">Cross-protocol composability</div>
+        <div class="rm-item">MENA exchange listings</div>
+        <div class="rm-item">First institutional liquidity partners</div>
+        <div class="rm-item">Ithra — verified charity partnerships</div>
+      </div>
+    </div>
+    <div class="rm-phase">
+      <div class="rm-q">Q4 2026 +</div>
+      <div class="rm-ttl">Dominate</div>
+      <div class="rm-items">
+        <div class="rm-item">PayFatoura DeFi banking launch</div>
+        <div class="rm-item">Series A raise — $10–15M</div>
+        <div class="rm-item">Full progressive decentralization</div>
+        <div class="rm-item">Agentic AI — autonomous on-chain agents</div>
+        <div class="rm-item">Multi-chain expansion</div>
+        <div class="rm-item">Global charitable impact reporting</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="section alt">
+  <div class="reveal">
+    <div class="s-kicker">The Team</div>
+    <div class="s-title">Built by <strong>Founders</strong>, Not Committees</div>
+    <p class="s-intro">C50 Labs is led by a tight founding team combining deep engineering capability with design craft and institutional-grade technical advisory — operating out of Beirut and the UAE.</p>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="t-init">HM</div>
+      <div class="t-name">Hussein Matar</div>
+      <div class="t-role">Founder & CEO</div>
+      <p class="t-bio">Self-taught engineer and entrepreneur from NC State University. Conceived and built the entire C50 Labs protocol ecosystem — smart contracts, DAO governance, AI analytics, and UAE &amp; Qatar regulatory compliance. Founder of Al-Muhandis and eight DeFi protocols. Member of the 4AM Club.</p>
+      <div class="t-chips">
+        <span class="t-chip">Blockchain</span>
+        <span class="t-chip">Smart Contracts</span>
+        <span class="t-chip">DAO Gov</span>
+        <span class="t-chip">Full-Stack</span>
+        <span class="t-chip">NC State</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="t-init">JM</div>
+      <div class="t-name">Julia Matar</div>
+      <div class="t-role">Head of Design</div>
+      <p class="t-bio">Design lead responsible for the visual identity, user experience, and brand architecture of C50 Labs and all eight protocol interfaces. Brings the rigour of institutional design craft to the decentralized web — ensuring every protocol is as beautiful as it is functional.</p>
+      <div class="t-chips">
+        <span class="t-chip">UX / UI</span>
+        <span class="t-chip">Brand Identity</span>
+        <span class="t-chip">Protocol Design</span>
+        <span class="t-chip">Carleton University</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="t-init">HK</div>
+      <div class="t-name">Hussein Kobeissi</div>
+      <div class="t-role">Co-Founder & Head of Media</div>
+      <p class="t-bio">Media and advertising strategist driving the vision behind MediaMall and C50 Labs' brand presence across the MENA region. Brings deep expertise in media ecosystems, advertiser relationships, and marketplace dynamics — the architect of C50 Labs' content and commercial growth engine.</p>
+      <div class="t-chips">
+        <span class="t-chip">Media Strategy</span>
+        <span class="t-chip">Advertising</span>
+        <span class="t-chip">Marketplace</span>
+        <span class="t-chip">MENA</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="t-init">OA</div>
+      <div class="t-name">Omar Abbas</div>
+      <div class="t-role">Full Stack Developer</div>
+      <p class="t-bio">Full stack engineer powering the frontend and backend infrastructure across C50 Labs protocols. Brings end-to-end development firepower — from pixel-perfect interfaces to robust server-side architecture — keeping every protocol fast, reliable, and production-ready.</p>
+      <div class="t-chips">
+        <span class="t-chip">Full Stack</span>
+        <span class="t-chip">Frontend</span>
+        <span class="t-chip">Backend</span>
+        <span class="t-chip">Web3</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="t-init">GB</div>
+      <div class="t-name">George Batech</div>
+      <div class="t-role">Smart Contract Engineer</div>
+      <p class="t-bio">The on-chain architect behind C50 Labs' smart contract suite. Expert in writing, deploying, and stress-testing Solidity contracts across both Testnet and Mainnet environments — ensuring every protocol goes live battle-hardened, audited, and bulletproof.</p>
+      <div class="t-chips">
+        <span class="t-chip">Solidity</span>
+        <span class="t-chip">Testnet</span>
+        <span class="t-chip">Mainnet</span>
+        <span class="t-chip">Deployment</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="t-init">MA</div>
+      <div class="t-name">Maurice Arrid</div>
+      <div class="t-role">Senior Engineer — API & Full Stack</div>
+      <p class="t-bio">Senior engineer specialising in API architecture and full stack development across the C50 Labs ecosystem. Designs and builds the integration layer that connects protocols, data pipelines, and frontends into a seamless, scalable, and resilient system.</p>
+      <div class="t-chips">
+        <span class="t-chip">API Architecture</span>
+        <span class="t-chip">Full Stack</span>
+        <span class="t-chip">Senior Engineer</span>
+        <span class="t-chip">Systems Design</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section id="why" class="section">
+  <div class="reveal">
+    <div class="s-kicker">Investment Thesis</div>
+    <div class="s-title">Three Reasons to <strong>Act Now</strong></div>
+  </div>
+  <div class="why-grid reveal">
+    <div class="why-card">
+      <div class="why-no">01 — Timing</div>
+      <div class="why-stat"><strong>Early</strong></div>
+      <div class="why-ttl">Infrastructure Cycle Inflection</div>
+      <p class="why-desc">DeFi is transitioning from speculative experimentation to infrastructure build-out — exactly where the highest risk-adjusted returns are captured. C50 Labs is building the picks and shovels of the next cycle, not the hype tokens.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-no">02 — Jurisdiction</div>
+      <div class="why-stat"><strong>UAE</strong></div>
+      <div class="why-ttl">MENA First-Mover Advantage</div>
+      <p class="why-desc">Incorporated in RAK DAO — one of the world's most progressive crypto free zones — C50 Labs has a regulatory head start in a region with $400B+ in digital asset opportunity and limited ethical DeFi infrastructure competition.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-no">03 — Differentiation</div>
+      <div class="why-stat"><strong>Ethical</strong></div>
+      <div class="why-ttl">A Moat Built on Values</div>
+      <p class="why-desc">The convergence of AI governance, charitable allocation, and community ownership is not a marketing angle — it is an architectural commitment baked into every protocol. In a market full of anonymous forks, ethical infrastructure with real-world accountability is genuinely scarce.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-overline">Seed Round · Open · Limited Allocation</div>
+  <h2 class="cta-title">Ready to Build the<br><strong>Ethical Web Together?</strong></h2>
+  <p class="cta-body">We are selectively onboarding aligned investors who share our conviction that decentralized infrastructure should be transparent, ethical, and built to last. Minimum ticket $50,000. MENA family offices and VCs welcome.</p>
+  <div class="cta-actions">
+    <a href="/cdn-cgi/l/email-protection#2e4740584b5d5a6e4d1b1e424f4c5d004d4143" class="btn-gold">Request Investor Deck</a>
+    <a href="/cdn-cgi/l/email-protection#f39a9d85968087b390c6c39f929180dd909c9e" class="btn-white-outline">Schedule a Call</a>
+  </div>
+  <div class="cta-note"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="20494e56455354604315104c4142530e434f4d">[email&#160;protected]</a> · c50labs.com · RAK DAO, UAE</div>
+</section>
+
+<!-- DISCLOSURE -->
+<div class="disclosure">
+  <p class="disc-text">
+    <strong>Important Disclaimer:</strong> This document is provided for informational purposes only and does not constitute an offer to sell or a solicitation of an offer to buy any securities. This material is confidential and intended solely for qualified investors. Investing in early-stage blockchain protocols involves substantial risk, including the possible loss of principal. Past performance of any protocol or digital asset is not indicative of future results. C50 Labs and its affiliates make no representations or warranties as to the accuracy or completeness of the information contained herein. Prospective investors should conduct their own due diligence and consult with their legal, tax, and financial advisors before making any investment decision. This document does not constitute financial advice.
+  </p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-copy">© 2025 C50 Labs · c50labs.com · RAK DAO, UAE · All rights reserved</div>
+  <div class="f-links">
+    <a href="index.html">Main Site</a>
+    <a href="/cdn-cgi/l/email-protection#157c7b6370666155762025797477663b767a78">Contact</a>
+    <a href="https://c50protocol.org" target="_blank">C50 Protocol</a>
+    <a href="https://ithra.io" target="_blank">Ithra</a>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+document.body.classList.add('js-ready');
+const revEls = document.querySelectorAll('.reveal');
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('on'); ro.unobserve(e.target); }
+  });
+}, { threshold: 0.06 });
+revEls.forEach(el => ro.observe(el));
+
+// Bar chart animation on scroll
+const fund

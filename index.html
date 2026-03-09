@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C50 Labs — Decentralized Protocol Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────────────── */
+:root {
+  /* Palette — warm slate + gold */
+  --ink:        #1a1d23;       /* near-black */
+  --ink-2:      #2e3340;       /* dark slate */
+  --ink-3:      #4a5166;       /* mid slate */
+  --stone:      #8891a4;       /* muted */
+  --silver:     #c4c9d4;       /* light text */
+  --ash:        #e8eaed;       /* very light */
+  --cream:      #f5f3ef;       /* warm off-white bg */
+  --paper:      #faf9f7;       /* hero bg */
+  --white:      #ffffff;
+
+  --gold:       #b5893a;       /* primary accent */
+  --gold-light: #d4a955;       /* hover gold */
+  --gold-pale:  #f0e6d0;       /* gold tint bg */
+  --gold-line:  rgba(181,137,58,0.25);
+
+  --border:     rgba(26,29,35,0.1);
+  --border-2:   rgba(26,29,35,0.06);
+
+  /* Typography — single family */
+  --f: 'DM Sans', system-ui, sans-serif;
+
+  /* Spacing */
+  --pad: 64px;
+  --pad-sm: 32px;
+}
+
+/* ─── RESET ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: var(--ash); }
+::-webkit-scrollbar-thumb { background: var(--gold); }
+
+/* ─── TICKER ─────────────────────────────────────────────── */
+.ticker {
+  height: 36px;
+  background: var(--ink);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.ticker-track {
+  display: flex;
+  white-space: nowrap;
+  animation: tickRoll 60s linear infinite;
+}
+.tick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 32px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.tick-sym { color: rgba(255,255,255,0.4); }
+.tick-price { color: rgba(255,255,255,0.85); font-weight: 500; }
+.tick-up   { color: #4caf8a; }
+.tick-down { color: #e07070; }
+@keyframes tickRoll { from { transform:translateX(0) } to { transform:translateX(-50%) } }
+
+/* ─── NAV ────────────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 60px;
+  background: rgba(250,249,247,0.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--pad);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.logo-badge {
+  width: 28px; height: 28px;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.logo-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.logo-name span { color: var(--stone); font-weight: 400; }
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stone);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover,
+.nav-links a.active { color: var(--ink); }
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.nav-live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--stone);
+  letter-spacing: 0.04em;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #4caf8a;
+  animation: livePulse 2.5s ease-in-out infinite;
+}
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+.btn-cta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 22px;
+  background: var(--ink);
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  transition: background 0.2s, color 0.2s;
+}
+.btn-cta:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+/* ─── HERO ───────────────────────────────────────────────── */
+#hero {
+  background: var(--paper);
+  padding: 100px var(--pad) 80px;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 60px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+/* Subtle ruled lines background */
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 47px,
+    var(--border-2) 47px,
+    var(--border-2) 48px
+  );
+  pointer-events: none;
+}
+.hero-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: riseIn 0.7s 0.1s both;
+}
+.hero-label::before {
+  content: '';
+  display: block;
+  width: 32px; height: 1px;
+  background: var(--gold);
+}
+h1.h-title {
+  font-size: clamp(3rem, 5.5vw, 5rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 28px;
+  animation: riseIn 0.7s 0.2s both;
+}
+h1.h-title strong {
+  font-weight: 600;
+  display: block;
+}
+h1.h-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--stone);
+}
+.h-body {
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-3);
+  max-width: 480px;
+  margin-bottom: 44px;
+  animation: riseIn 0.7s 0.3s both;
+}
+.h-body strong { font-weight: 500; color: var(--ink); }
+.h-actions {
+  display: flex;
+  gap: 14px;
+  animation: riseIn 0.7s 0.4s both;
+}
+.btn-primary {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  background: var(--ink);
+  color: var(--gold);
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  transition: background 0.2s, color 0.2s;
+}
+.btn-primary:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.btn-secondary {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--ink-3);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ─── HERO PANEL ─────────────────────────────────────────── */
+.hero-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  animation: riseIn 0.7s 0.5s both;
+  position: relative;
+  z-index: 1;
+}
+.panel-head {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-ttl {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.panel-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: #4caf8a;
+}
+.panel-body { padding: 0; }
+.p-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border-2);
+  transition: background 0.2s;
+}
+.p-row:hover { background: var(--cream); }
+.p-row:last-child { border-bottom: none; }
+.p-name {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.p-sub {
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--stone);
+  margin-top: 2px;
+}
+.p-status {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+.s-live   { background: rgba(76,175,138,0.1);  color: #3a9970; border: 1px solid rgba(76,175,138,0.25); }
+.s-build  { background: rgba(181,137,58,0.1);  color: var(--gold); border: 1px solid var(--gold-line); }
+.s-soon   { background: rgba(74,81,102,0.08);  color: var(--stone); border: 1px solid var(--border); }
+.panel-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--cream);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pf-text {
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: var(--stone);
+  letter-spacing: 0.04em;
+}
+.pf-text strong { color: var(--gold); font-weight: 600; }
+
+/* ─── METRICS BAR ────────────────────────────────────────── */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.m-cell {
+  padding: 28px var(--pad);
+  border-right: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.m-cell:last-child { border-right: none; }
+.m-cell:hover { background: var(--gold-pale); }
+.m-label {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 8px;
+}
+.m-val {
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  line-height: 1;
+}
+.m-note {
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: var(--stone);
+}
+.m-note.pos { color: #4caf8a; }
+
+/* ─── SECTION FOUNDATION ─────────────────────────────────── */
+.section {
+  padding: 96px var(--pad);
+}
+.section.alt { background: var(--cream); }
+.s-kicker {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.s-kicker::before { content: '—'; color: var(--gold-line); }
+.s-title {
+  font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 56px;
+}
+.s-title strong { font-weight: 600; }
+
+/* ─── FLAGSHIP ───────────────────────────────────────────── */
+.flag-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.flag-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  padding: 5px 12px;
+  margin-bottom: 20px;
+  background: var(--gold-pale);
+}
+.flag-name {
+  font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.flag-name strong { font-weight: 600; display: block; }
+.flag-domain {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--stone);
+  margin-bottom: 24px;
+}
+.flag-desc {
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-3);
+  margin-bottom: 36px;
+  max-width: 460px;
+}
+.flag-desc strong { font-weight: 500; color: var(--ink); }
+.specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.spec-cell {
+  background: var(--white);
+  padding: 16px 20px;
+  transition: background 0.2s;
+}
+.section.alt .spec-cell { background: var(--paper); }
+.spec-cell:hover { background: var(--gold-pale); }
+.spec-k {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 5px;
+}
+.spec-v {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Index composition panel */
+.index-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+.ip-head {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ip-ttl {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ip-body { padding: 20px 24px; }
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.bar-sym {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--ink-3);
+  width: 38px;
+  flex-shrink: 0;
+}
+.bar-track {
+  flex: 1;
+  height: 4px;
+  background: var(--ash);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: barIn 1.2s cubic-bezier(0.16,1,0.3,1) forwards;
+  animation-play-state: paused;
+}
+.bar-fill.gold { background: var(--gold); }
+@keyframes barIn { to { transform: scaleX(1); } }
+.bar-pct {
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--stone);
+  width: 38px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.ip-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--cream);
+  display: flex;
+  justify-content: space-between;
+}
+.ip-stat {
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: var(--stone);
+}
+.ip-stat span { color: var(--ink-3); font-weight: 500; }
+
+/* ─── ECOSYSTEM ──────────────────────────────────────────── */
+.eco-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.eco-card {
+  background: var(--white);
+  padding: 40px 36px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.25s;
+}
+.section.alt .eco-card { background: var(--paper); }
+.eco-card:hover { background: var(--gold-pale); }
+.eco-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--c-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.eco-card:hover::after { transform: scaleX(1); }
+.eco-no {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 28px;
+}
+.eco-icon {
+  width: 44px; height: 44px;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+}
+.eco-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.eco-domain {
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--c-accent);
+  margin-bottom: 18px;
+}
+.eco-desc {
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--ink-3);
+  margin-bottom: 24px;
+  flex: 1;
+}
+.eco-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.eco-tag {
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  color: var(--stone);
+  background: var(--ash);
+}
+.eco-link {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: gap 0.2s;
+}
+.eco-card:hover .eco-link { gap: 14px; }
+
+.card-ithra     { --c-accent: #3a9970; --c-line: #4caf8a; }
+.card-brainbrawl{ --c-accent: var(--gold); --c-line: var(--gold); }
+.card-bid4me    { --c-accent: var(--ink-3); --c-line: var(--ink); }
+.card-cryp2me   { --c-accent: #2f80ed; --c-line: rgba(47,128,237,0.4); }
+.card-routerider{ --c-accent: #e07d3a; --c-line: rgba(224,125,58,0.4); }
+.card-mediamall { --c-accent: #9b59b6; --c-line: rgba(155,89,182,0.4); }
+.card-payfatoura{ --c-accent: #27ae60; --c-line: rgba(39,174,96,0.4); }
+
+/* ─── FOUNDER ────────────────────────────────────────────── */
+.founder-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 80px;
+  align-items: start;
+}
+blockquote.pull {
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--ink);
+  border-left: 2px solid var(--gold);
+  padding: 4px 0 4px 28px;
+  margin-bottom: 36px;
+}
+blockquote.pull strong { font-style: normal; font-weight: 600; color: var(--ink); }
+.bio-text {
+  font-size: 0.92rem;
+  font-weight: 300;
+  line-height: 1.9;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+.bio-text strong { font-weight: 500; color: var(--ink); }
+
+/* Timeline */
+.timeline { margin-top: 48px; display: flex; flex-direction: column; }
+.tl-row {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 20px;
+  position: relative;
+}
+.tl-row:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 43px;
+  top: 16px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--border);
+}
+.tl-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 3px;
+}
+.tl-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--gold);
+  flex-shrink: 0;
+}
+.tl-right { padding-bottom: 36px; }
+.tl-yr {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+.tl-ttl {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.tl-desc {
+  font-size: 0.82rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--stone);
+}
+
+/* Founder card */
+.fc {
+  background: var(--ink);
+  color: var(--ash);
+  position: sticky;
+  top: 80px;
+}
+.fc-top {
+  padding: 36px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.fc-initials {
+  width: 56px; height: 56px;
+  border: 1px solid var(--gold-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+.fc-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+.fc-role {
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+}
+.fc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fc-chip {
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.45);
+}
+.fc-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(255,255,255,0.06);
+}
+.fc-stat {
+  padding: 22px;
+  background: rgba(255,255,255,0.02);
+}
+.fc-n {
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: -0.02em;
+  display: block;
+  margin-bottom: 4px;
+}
+.fc-l {
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+.fc-foot {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.04em;
+}
+
+/* ─── AI VISION ──────────────────────────────────────────── */
+.ai-intro {
+  max-width: 600px;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--ink-3);
+  margin-top: -28px;
+  margin-bottom: 56px;
+}
+.ai-intro strong { color: var(--ink); font-weight: 500; }
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.ai-card {
+  background: var(--white);
+  padding: 40px;
+  transition: background 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.ai-card:hover { background: var(--gold-pale); }
+.ai-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.ai-card:hover::before { transform: scaleX(1); }
+.ai-no {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 20px;
+}
+.ai-ttl {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.ai-body {
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+footer {
+  background: var(--ink);
+  color: var(--silver);
+  padding: 64px var(--pad) 32px;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  margin-bottom: 32px;
+}
+.f-brand-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.f-brand-badge {
+  width: 22px; height: 22px;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.45rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.f-tagline {
+  font-size: 0.82rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.35);
+  max-width: 250px;
+}
+.f-col h4 {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 18px;
+}
+.f-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.f-col a {
+  font-size: 0.82rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.f-col a:hover { color: var(--gold); }
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.f-copy {
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 0.04em;
+}
+.f-chain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.2);
+}
+
+/* ─── DIVIDER ────────────────────────────────────────────── */
+.rule {
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+/* ─── REVEAL ─────────────────────────────────────────────── */
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.js-ready .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.js-ready .reveal.on { opacity: 1; transform: translateY(0); }
+
+/* ─── ANIMATIONS ─────────────────────────────────────────── */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  :root { --pad: 40px; }
+  #hero { grid-template-columns: 1fr 340px; gap: 40px; }
+  .flag-layout { grid-template-columns: 1fr; gap: 48px; }
+  .founder-layout { grid-template-columns: 1fr; }
+  .fc { position: static; }
+  .metrics { grid-template-columns: repeat(3, 1fr); }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  :root { --pad: 24px; }
+  .nav-links, .nav-live { display: none; }
+  #hero { grid-template-columns: 1fr; padding-top: 60px; }
+  .hero-panel { display: none; }
+  .section { padding: 64px var(--pad); }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .eco-grid { grid-template-columns: 1fr; }
+  .ai-grid { grid-template-columns: 1fr 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .ticker { display: none; }
+  .footer-bottom { flex-direction: column; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">
+    <div class="logo-badge">C50</div>
+    <span class="logo-name">LABS <span>/ Protocol Infrastructure</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#flagship">Protocol</a></li>
+    <li><a href="#ecosystem">Ecosystem</a></li>
+    <li><a href="#founder">Founder</a></li>
+    <li><a href="#ai-vision">AI</a></li>
+    <li><a href="investor.html" style="color:var(--gold);font-weight:600;">Investors</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-live"><div class="live-dot"></div>Arbitrum — Live</div>
+    <a href="https://c50protocol.org" class="btn-cta" target="_blank">Launch Protocol</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div>
+    <div class="hero-label">C50 Labs — Building What Matters</div>
+    <h1 class="h-title">
+      Decentralized.<br>
+      <strong>Ethical.</strong>
+      <em>Inevitable.</em>
+    </h1>
+    <p class="h-body">
+      A protocol lab at the frontier of <strong>decentralized infrastructure</strong>, ethical finance, and AI-powered governance. Four live protocols built for the long arc of the open web — transparent, community-owned, and engineered with conviction.
+    </p>
+    <div class="h-actions">
+      <a href="#flagship" class="btn-primary">Explore Protocols</a>
+      <a href="#founder" class="btn-secondary">The Founder</a>
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    <div class="panel-head">
+      <span class="panel-ttl">C50 Labs Registry</span>
+      <div class="panel-live"><div class="live-dot"></div> All Systems</div>
+    </div>
+    <div class="panel-body">
+      <div class="p-row">
+        <div>
+          <div class="p-name">C50 Protocol</div>
+          <div class="p-sub">c50protocol.org · Top-50 Basket Holder · ETH / ARB</div>
+        </div>
+        <span class="p-status s-live">Live</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">Ithra</div>
+          <div class="p-sub">ithra.io · Ethical Lottery · $5 Ticket · 20% Charity</div>
+        </div>
+        <span class="p-status s-live">Live</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">BrainBrawl</div>
+          <div class="p-sub">brainbrawl.io · Competitive Intelligence Game</div>
+        </div>
+        <span class="p-status s-build">Building</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">Bid4me</div>
+          <div class="p-sub">bid4me.io · Guilty or Innocent — You Are the Jury</div>
+        </div>
+        <span class="p-status s-build">Building</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">Cryp2Me</div>
+          <div class="p-sub">cryp2me.ai · AI Crypto Prediction · Next-Gen Algos</div>
+        </div>
+        <span class="p-status s-build">Building</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">RouteRider</div>
+          <div class="p-sub">routerider.io · DeFi Travel Competition Game</div>
+        </div>
+        <span class="p-status s-soon">Soon</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">MediaMall</div>
+          <div class="p-sub">mediamall.io · Media &amp; Advertisers Marketplace</div>
+        </div>
+        <span class="p-status s-soon">Soon</span>
+      </div>
+      <div class="p-row">
+        <div>
+          <div class="p-name">PayFatoura</div>
+          <div class="p-sub">payfatoura.io · DeFi Fintech Banking &amp; Bills</div>
+        </div>
+        <span class="p-status s-soon">Soon</span>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <span class="pf-text">Seed Round — <strong>Open · MENA VCs</strong></span>
+      <span class="pf-text">UAE &amp; Qatar</span>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<div class="metrics reveal">
+  <div class="m-cell">
+    <div class="m-label">Protocols</div>
+    <div class="m-val">8</div>
+    <div class="m-note pos">↑ Live &amp; Building</div>
+  </div>
+  <div class="m-cell">
+    <div class="m-label">Protocol Coverage</div>
+    <div class="m-val">Top 50</div>
+    <div class="m-note">Basket holder</div>
+  </div>
+  <div class="m-cell">
+    <div class="m-label">Chain</div>
+    <div class="m-val">ETH / ARB</div>
+    <div class="m-note">L2 Native</div>
+  </div>
+  <div class="m-cell">
+    <div class="m-label">Governance</div>
+    <div class="m-val">DAO</div>
+    <div class="m-note">AI-augmented</div>
+  </div>
+  <div class="m-cell">
+    <div class="m-label">Jurisdiction</div>
+    <div class="m-val">UAE / QAT</div>
+    <div class="m-note">Dual Incorporated</div>
+  </div>
+</div>
+
+<!-- FLAGSHIP -->
+<section id="flagship" class="section alt">
+  <div class="reveal">
+    <div class="s-kicker">Flagship Protocol</div>
+    <div class="s-title">The Core Infrastructure</div>
+  </div>
+  <div class="flag-layout">
+    <div class="reveal">
+      <div class="flag-eyebrow">⭐ Primary Protocol</div>
+      <div class="flag-name">C50<br><strong>Protocol</strong></div>
+      <div class="flag-domain">c50protocol.org</div>
+      <p class="flag-desc">A decentralized protocol infrastructure delivering <strong>single-token exposure</strong> to the top 50 cryptocurrencies as a basket holder. Community-voted monthly rebalancing, AI-augmented DAO governance, and eight development strategies powering the true infrastructure layer of the C50 ecosystem.</p>
+      <div class="specs-grid">
+        <div class="spec-cell"><div class="spec-k">Token Model</div><div class="spec-v">Utility · Non-security</div></div>
+        <div class="spec-cell"><div class="spec-k">Rebalancing</div><div class="spec-v">Monthly · Community Vote</div></div>
+        <div class="spec-cell"><div class="spec-k">Governance</div><div class="spec-v">DAO + AI Oracle</div></div>
+        <div class="spec-cell"><div class="spec-k">Strategies</div><div class="spec-v">8 development models</div></div>
+        <div class="spec-cell"><div class="spec-k">Chain</div><div class="spec-v">ETH / Arbitrum One (L2)</div></div>
+        <div class="spec-cell"><div class="spec-k">Entity</div><div class="spec-v">UAE &amp; Qatar</div></div>
+      </div>
+      <a href="https://c50protocol.org" class="btn-primary" target="_blank">Open Protocol →</a>
+    </div>
+    <div class="reveal">
+      <div class="index-panel">
+        <div class="ip-head">
+          <span class="ip-ttl">Protocol Composition</span>
+          <div class="panel-live"><div class="live-dot"></div>Live Weights</div>
+        </div>
+        <div class="ip-body">
+          <div class="bar-row"><span class="bar-sym">BTC</span><div class="bar-track"><div class="bar-fill gold" style="width:52%;animation-delay:0.1s"></div></div><span class="bar-pct">52.4%</span></div>
+          <div class="bar-row"><span class="bar-sym">ETH</span><div class="bar-track"><div class="bar-fill" style="width:28%;animation-delay:0.2s"></div></div><span class="bar-pct">27.8%</span></div>
+          <div class="bar-row"><span class="bar-sym">BNB</span><div class="bar-track"><div class="bar-fill" style="width:6%;animation-delay:0.3s"></div></div><span class="bar-pct">5.9%</span></div>
+          <div class="bar-row"><span class="bar-sym">SOL</span><div class="bar-track"><div class="bar-fill" style="width:5%;animation-delay:0.4s"></div></div><span class="bar-pct">4.8%</span></div>
+          <div class="bar-row"><span class="bar-sym">XRP</span><div class="bar-track"><div class="bar-fill" style="width:3%;animation-delay:0.5s"></div></div><span class="bar-pct">3.1%</span></div>
+          <div class="bar-row"><span class="bar-sym">ADA</span><div class="bar-track"><div class="bar-fill" style="width:2%;animation-delay:0.6s"></div></div><span class="bar-pct">1.8%</span></div>
+          <div class="bar-row"><span class="bar-sym">+44</span><div class="bar-track"><div class="bar-fill" style="width:4%;animation-delay:0.7s;opacity:0.4"></div></div><span class="bar-pct">4.2%</span></div>
+        </div>
+        <div class="ip-foot">
+          <span class="ip-stat">Assets: <span>50</span></span>
+          <span class="ip-stat">Rebalance: <span>Monthly</span></span>
+          <span class="ip-stat">Updated: <span>Live</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem" class="section">
+  <div class="reveal">
+    <div class="s-kicker">Lab Ecosystem</div>
+    <div class="s-title">Seven More <strong>Protocols</strong></div>
+  </div>
+  <div class="eco-grid">
+    <a href="https://ithra.io" class="eco-card card-ithra reveal" target="_blank">
+      <div class="eco-no">01 — Protocol</div>
+      <div class="eco-icon">🌱</div>
+      <div class="eco-name">Ithra</div>
+      <div class="eco-domain">ithra.io</div>
+      <p class="eco-desc">An ethical decentralized lottery with social impact woven into its architecture. Five dollars per ticket, weekly draws, 20% of every pool directed to verified charitable causes. Provably fair, on-chain, ungameable — prosperity shared transparently.</p>
+      <div class="eco-tags"><span class="eco-tag">ETH / ARB</span><span class="eco-tag">20% Charity</span><span class="eco-tag">Weekly Draw</span><span class="eco-tag">Provably Fair</span></div>
+      <div class="eco-link">Open Protocol →</div>
+    </a>
+    <a href="https://brainbrawl.io" class="eco-card card-brainbrawl reveal" target="_blank">
+      <div class="eco-no">02 — Game</div>
+      <div class="eco-icon">🧠</div>
+      <div class="eco-name">BrainBrawl</div>
+      <div class="eco-domain">brainbrawl.io</div>
+      <p class="eco-desc">A decentralized competitive intelligence game where knowledge is currency. Stake on your intellect, battle opponents in real-time, earn on-chain rewards. No house edge, no intermediary — pure brainpower settled by smart contract.</p>
+      <div class="eco-tags"><span class="eco-tag">ETH / ARB</span><span class="eco-tag">Competitive</span><span class="eco-tag">P2P Stakes</span><span class="eco-tag">On-chain</span></div>
+      <div class="eco-link">Explore →</div>
+    </a>
+    <a href="https://bid4me.io" class="eco-card card-bid4me reveal" target="_blank">
+      <div class="eco-no">03 — Jury Game</div>
+      <div class="eco-icon">⚖️</div>
+      <div class="eco-name">Bid4me</div>
+      <div class="eco-domain">bid4me.io</div>
+      <p class="eco-desc">Guilty or innocent — you are the jury. A next-generation decentralized verdict protocol where the world votes weekly on notable real-world characters and cases. Every verdict immutable, every outcome transparent, every participant equal. Justice reimagined on-chain.</p>
+      <div class="eco-tags"><span class="eco-tag">Jury Protocol</span><span class="eco-tag">Weekly Verdict</span><span class="eco-tag">Decentralized</span><span class="eco-tag">On-chain</span></div>
+      <div class="eco-link">Learn More →</div>
+    </a>
+    <a href="https://cryp2me.ai" class="eco-card card-cryp2me reveal" target="_blank">
+      <div class="eco-no">04 — AI App</div>
+      <div class="eco-icon">📈</div>
+      <div class="eco-name">Cryp2Me</div>
+      <div class="eco-domain">cryp2me.ai</div>
+      <p class="eco-desc">An AI-powered cryptocurrency prediction application armed with next-generation algorithms and deep learning models. Subscription-based DeFi trading intelligence that forecasts market direction with institutional-grade precision — putting hedge fund tools in every trader's hands.</p>
+      <div class="eco-tags"><span class="eco-tag">AI Prediction</span><span class="eco-tag">Subscription</span><span class="eco-tag">Next-Gen Algos</span><span class="eco-tag">DeFi</span></div>
+      <div class="eco-link">Discover →</div>
+    </a>
+    <a href="https://routerider.io" class="eco-card card-routerider reveal" target="_blank">
+      <div class="eco-no">05 — Travel Game</div>
+      <div class="eco-icon">🌍</div>
+      <div class="eco-name">RouteRider</div>
+      <div class="eco-domain">routerider.io</div>
+      <p class="eco-desc">A Web3 competitive travel game that takes players on a journey through countries, cultures, and knowledge. Race from location to destination using different modes of transport, gather intelligence about each stop, and win weekly prizes for speed, strategy, and cultural mastery.</p>
+      <div class="eco-tags"><span class="eco-tag">Travel Game</span><span class="eco-tag">Weekly Wins</span><span class="eco-tag">Knowledge</span><span class="eco-tag">Web3</span></div>
+      <div class="eco-link">Explore →</div>
+    </a>
+    <a href="https://mediamall.io" class="eco-card card-mediamall reveal" target="_blank">
+      <div class="eco-no">06 — Marketplace</div>
+      <div class="eco-icon">📡</div>
+      <div class="eco-name">MediaMall</div>
+      <div class="eco-domain">mediamall.io</div>
+      <p class="eco-desc">A decentralized media and advertising marketplace protocol — the Fiverr and Upwork of the open web, and then some. A platform where creators, advertisers, and brands connect directly: jobs offered, talent found, products listed, payments settled on-chain. No middleman. No platform tax.</p>
+      <div class="eco-tags"><span class="eco-tag">Media</span><span class="eco-tag">Advertising</span><span class="eco-tag">Marketplace</span><span class="eco-tag">On-chain Payments</span></div>
+      <div class="eco-link">Learn More →</div>
+    </a>
+    <a href="https://payfatoura.io" class="eco-card card-payfatoura reveal" target="_blank">
+      <div class="eco-no">07 — Fintech</div>
+      <div class="eco-icon">🏦</div>
+      <div class="eco-name">PayFatoura</div>
+      <div class="eco-domain">payfatoura.io</div>
+      <p class="eco-desc">A next-generation DeFi fintech banking and payment system that reimagines how you hold, move, and spend money. Pay all your bills, manage transactions, and bank entirely on-chain — no traditional bank required. Fast, borderless, fully decentralized financial infrastructure for the everyday world.</p>
+      <div class="eco-tags"><span class="eco-tag">DeFi Banking</span><span class="eco-tag">Bill Payments</span><span class="eco-tag">Fintech</span><span class="eco-tag">Borderless</span></div>
+      <div class="eco-link">Open App →</div>
+    </a>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<section id="founder" class="section alt">
+  <div class="reveal">
+    <div class="s-kicker">The Founder</div>
+    <div class="s-title">A Mission, <strong>Not Just a Company</strong></div>
+  </div>
+  <div class="founder-layout">
+    <div>
+      <blockquote class="pull reveal">
+        "Better late than dead. The world needs <strong>ethical infrastructure</strong> built by people who care about the outcome — not just the exit."
+      </blockquote>
+      <p class="bio-text reveal">
+        <strong>Hussein Matar</strong> is a self-taught engineer and entrepreneur with a background from NC State University, building at the intersection of blockchain infrastructure, decentralized governance, and ethical protocol design. He builds because the open web deserves systems that actually serve the people who use them.
+      </p>
+      <p class="bio-text reveal">
+        From Al-Muhandis — a full-stack engineering platform — to a complete ecosystem of eight DeFi protocols, each project in the C50 Labs portfolio is the product of conviction, engineering discipline, and a hard-won philosophy: <strong>ship real things, build for the long arc, stay ethical.</strong>
+      </p>
+      <div class="timeline reveal">
+        <div class="tl-row">
+          <div class="tl-left"><div class="tl-dot"></div></div>
+          <div class="tl-right">
+            <div class="tl-yr">Foundation</div>
+            <div class="tl-ttl">Al-Muhandis — Engineering Platform</div>
+            <div class="tl-desc">Full-stack engineering and marketplace platform. The technical foundation that everything in C50 Labs is built upon.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-left"><div class="tl-dot"></div></div>
+          <div class="tl-right">
+            <div class="tl-yr">Blockchain Era</div>
+            <div class="tl-ttl">C50 Protocol — Flagship</div>
+            <div class="tl-desc">Conceived and built the C50 decentralized protocol from the ground up — smart contracts, DAO governance, AI analytics, UAE and Qatar regulatory compliance.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-left"><div class="tl-dot"></div></div>
+          <div class="tl-right">
+            <div class="tl-yr">Ecosystem</div>
+            <div class="tl-ttl">Ithra · BrainBrawl · Bid4me · Cryp2Me · RouteRider · MediaMall · PayFatoura</div>
+            <div class="tl-desc">Seven additional protocols spanning ethical finance, AI prediction, competitive gaming, jury governance, travel, media, and DeFi banking.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-left"><div class="tl-dot"></div></div>
+          <div class="tl-right">
+            <div class="tl-yr">Now</div>
+            <div class="tl-ttl">C50 Labs · Open Seed Round</div>
+            <div class="tl-desc">Unified under C50 Labs, incorporated in UAE and Qatar, seeking seed funding from MENA venture capital to scale eight protocols globally.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="fc">
+        <div class="fc-top">
+          <div class="fc-initials">HM</div>
+          <div class="fc-name">Hussein Matar</div>
+          <div class="fc-role">Founder & CEO · C50 Labs</div>
+          <div class="fc-chips">
+            <span class="fc-chip">Blockchain</span>
+            <span class="fc-chip">Smart Contracts</span>
+            <span class="fc-chip">DAO Gov</span>
+            <span class="fc-chip">Full-Stack</span>
+            <span class="fc-chip">NC State</span>
+            <span class="fc-chip">RAK DAO</span>
+            <span class="fc-chip">4AM Club</span>
+          </div>
+        </div>
+        <div class="fc-stats">
+          <div class="fc-stat"><span class="fc-n">8</span><span class="fc-l">Protocols Built</span></div>
+          <div class="fc-stat"><span class="fc-n">ETH/ARB</span><span class="fc-l">Chain</span></div>
+          <div class="fc-stat"><span class="fc-n">UAE/QAT</span><span class="fc-l">Incorporated</span></div>
+          <div class="fc-stat"><span class="fc-n">∞</span><span class="fc-l">Left to Build</span></div>
+        </div>
+        <div class="fc-foot">c50labs.com — initialized 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI VISION -->
+<section id="ai-vision" class="section">
+  <div class="reveal">
+    <div class="s-kicker">Intelligence Layer</div>
+    <div class="s-title">AI <strong>Woven In</strong></div>
+  </div>
+  <p class="ai-intro reveal">
+    AI is not a feature at C50 Labs — it is a <strong>design principle</strong>. Every protocol is built with AI-augmented decision-making, governance analytics, and adaptive intelligence at its core.
+  </p>
+  <div class="ai-grid">
+    <div class="ai-card reveal">
+      <div class="ai-no">01 — Governance</div>
+      <div class="ai-ttl">AI-Augmented DAO</div>
+      <p class="ai-body">C50 Protocol's governance layer uses AI analytics to surface on-chain insights, model treasury scenarios, and guide token holders toward informed decisions — without replacing human agency.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">02 — Rebalancing</div>
+      <div class="ai-ttl">Dynamic Protocol Intelligence</div>
+      <p class="ai-body">The C50 index rebalances with AI-informed market-cap weighting that accounts for liquidity depth, volatility signals, and market momentum — responsive without sacrificing stability.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">03 — Principle</div>
+      <div class="ai-ttl">Ethical AI by Architecture</div>
+      <p class="ai-body">Every AI layer in C50 Labs protocols is auditable, subject to community governance, and open to inspection. AI should enhance decentralization — not become a new vector for centralized control.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">04 — Roadmap</div>
+      <div class="ai-ttl">AI Oracles Across the Ecosystem</div>
+      <p class="ai-body">Upcoming integrations bring AI-oracle hybrids to BrainBrawl and Ithra — smarter draw verification, adaptive gameplay mechanics, and real-time charitable impact measurement across every protocol.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">05 — Autonomy</div>
+      <div class="ai-ttl">Agentic AI Systems</div>
+      <p class="ai-body">C50 Labs is building toward fully autonomous AI agents capable of executing multi-step protocol actions — from rebalancing decisions to governance proposals — operating on-chain with verifiable reasoning and community-defined constraints.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">06 — Analytics</div>
+      <div class="ai-ttl">Exploratory Data Analysis</div>
+      <p class="ai-body">Deep EDA pipelines surface non-obvious patterns across on-chain transaction flows, wallet behaviour, liquidity movements, and protocol health metrics — turning raw blockchain data into actionable intelligence for governance and strategy.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">07 — Perception</div>
+      <div class="ai-ttl">Computer Vision</div>
+      <p class="ai-body">Applied computer vision capabilities extend C50 Labs' toolkit into document verification, identity validation for DAO compliance, and visual pattern recognition across financial chart data — bridging the physical and on-chain worlds with precision.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">08 — Prediction</div>
+      <div class="ai-ttl">Equity Market Direction Forecasting</div>
+      <p class="ai-body">ML regression and classification models trained on multi-factor datasets — price action, volume, macro signals, and sentiment — to forecast near-term equity and crypto market direction, informing C50 Protocol treasury strategy and DAO allocation decisions.</p>
+    </div>
+    <div class="ai-card reveal">
+      <div class="ai-no">09 — Data</div>
+      <div class="ai-ttl">Data Labelling &amp; Pipeline Technology</div>
+      <p class="ai-body">Structured data labelling pipelines underpin every AI model deployed across C50 Labs protocols — ensuring training datasets are clean, annotated, and bias-audited. From on-chain transaction tagging to sentiment classification, quality data is the foundation of trustworthy AI.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="f-brand-name"><div class="f-brand-badge">C50</div>C50 LABS</div>
+      <p class="f-tagline">Building decentralized infrastructure for a more transparent, ethical, and community-owned web. From Beirut. For the world.</p>
+    </div>
+    <div class="f-col">
+      <h4>Ecosystem</h4>
+      <ul>
+        <li><a href="https://c50protocol.org" target="_blank">C50 Protocol</a></li>
+        <li><a href="https://ithra.io" target="_blank">Ithra</a></li>
+        <li><a href="https://brainbrawl.io" target="_blank">BrainBrawl</a></li>
+        <li><a href="https://bid4me.io" target="_blank">Bid4me</a></li>
+        <li><a href="https://cryp2me.ai" target="_blank">Cryp2Me</a></li>
+        <li><a href="https://routerider.io" target="_blank">RouteRider</a></li>
+        <li><a href="https://mediamall.io" target="_blank">MediaMall</a></li>
+        <li><a href="https://payfatoura.io" target="_blank">PayFatoura</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#founder">About</a></li>
+        <li><a href="#ai-vision">AI Vision</a></li>
+        <li><a href="/cdn-cgi/l/email-protection#4e262b2222210e2d7b7e222f2c3d602d2123">Contact</a></li>
+        <li><a href="investor.html">Investor Deck</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Network</h4>
+      <ul>
+        <li><a href="#">Arbitrum</a></li>
+        <li><a href="#">RAK DAO · UAE</a></li>
+        <li><a href="#">GitHub</a></li>
+        <li><a href="#">Twitter / X</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="f-copy">© 2025 C50 Labs · c50labs.com · All rights reserved</div>
+    <div class="f-chain"><div class="live-dot"></div>Deployed on Arbitrum · Built with conviction</div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── TICKER ──────────────────────────────────────────────────
+const tickers = [
+  {s:'BTC',  p:'$94,210', c:'+2.4%', u:true},
+  {s:'ETH',  p:'$3,312',  c:'+1.8%', u:true},
+  {s:'BNB',  p:'$598',    c:'-0.3%', u:false},
+  {s:'SOL',  p:'$187',    c:'+3.1%', u:true},
+  {s:'XRP',  p:'$0.61',   c:'+0.9%', u:true},
+  {s:'ADA',  p:'$0.48',   c:'-1.2%', u:false},
+  {s:'AVAX', p:'$38.2',   c:'+2.2%', u:true},
+  {s:'DOT',  p:'$7.9',    c:'-0.5%', u:false},
+  {s:'LINK', p:'$14.8',   c:'+1.1%', u:true},
+  {s:'MATIC',p:'$0.82',   c:'+0.7%', u:true},
+];
+const tickEl = document.getElementById('ticker');
+let t = '';
+for (let i = 0; i < 2; i++) {
+  tickers.forEach(x => {
+    t += `<div class="tick-item"><span class="tick-sym">${x.s}</span><span class="tick-price">${x.p}</span><span class="${x.u?'tick-up':'tick-down'}">${x.c}</span></div>`;
+  });
+}
+tickEl.innerHTML = t;
+
+// ── SCROLL REVEAL ────────────────────────────────────────────
+document.body.classList.add('js-ready');
+const revEls = document.querySelectorAll('.reveal');
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('on'); ro.unobserve(e.target); }
+  });
+}, { threshold: 0.07 });
+revEls.forEach(el => ro.observe(el));
+
+// ── BAR CHARTS on scroll ─────────────────────────────────────
+const ipEl = document.querySelector('.index-panel');
+if (ipEl) {
+  const bo = new IntersectionObserver(en => {
+    if (en[0].isIntersecting) {
+      document.querySelectorAll('.bar-fill').forEach(b => b.style.animationPlayState = 'running');
+      bo.disconnect();
+    }
+  }, { threshold: 0.3 });
+  bo.observe(ipEl);
+}
+
+// ── ACTIVE NAV ───────────────────────────────────────────────
+const secs = document.querySelectorAll('section[id]');
+const navAs = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+  
